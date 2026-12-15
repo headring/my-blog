@@ -1,0 +1,10 @@
+---
+import { formatDate, type Lang } from '../lib/site';
+const { posts, lang } = Astro.props as { posts: any[]; lang: Lang };
+---
+<div class="article-list">
+  {posts.map((post) => <article class="article-row" data-tags={JSON.stringify(post.data.tags)}>
+    <div class="article-date">{formatDate(post.data.date, lang)}</div>
+    <div class="article-copy"><a class="article-link" href={`/${lang}/articles/${post.id.split('/').slice(1).join('/')}/`}><h3>{post.data.title}</h3><span aria-hidden="true">↗</span></a><p>{post.data.description}</p><div class="tags">{post.data.tags.map((tag: string) => <span>{tag}</span>)}</div></div>
+  </article>)}
+</div>

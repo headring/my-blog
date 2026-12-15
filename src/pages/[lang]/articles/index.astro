@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content'; import Base from '../../../layouts/Base.astro'; import ArticleList from '../../../components/ArticleList.astro'; import { copy, langs, type Lang } from '../../../lib/site';
+export function getStaticPaths(){return langs.map(lang=>({params:{lang}}));}
+const lang=Astro.params.lang as Lang; const t=copy[lang]; const posts=(await getCollection('articles')).filter(p=>p.id.startsWith(`${lang}/`)).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf()); const tags=[...new Set(posts.flatMap(p=>p.data.tags))];
+---
+<Base lang={lang} title={t.articles} current="articles"><div class="page-shell list-page"><div class="section-kicker"><span>THE JOURNAL</span> &nbsp; / &nbsp; NOTES & STORIES</div><h1 class="page-title">{t.listTitle}</h1><p class="page-lead">{t.listDesc}</p><div class="list-heading"><span>ALL WRITING <small> / {String(posts.length).padStart(2,'0')}</small></span><span>↓ &nbsp; NEWEST FIRST</span></div><div class="filter-bar" role="group" aria-label={t.filter}><button class="filter active" type="button" data-tag="" aria-pressed="true">{t.all}</button>{tags.map(tag=><button class="filter" type="button" data-tag={tag} aria-pressed="false">{tag}</button>)}</div><ArticleList posts={posts} lang={lang}/><p class="empty-state" id="filter-empty" hidden>{t.emptyFilter}</p></div><script>
+const buttons=document.querySelectorAll<HTMLButtonElement>('.filter'); const rows=document.querySelectorAll<HTMLElement>('.article-row'); const empty=document.querySelector<HTMLElement>('#filter-empty');
+buttons.forEach(button=>button.addEventListener('click',()=>{const tag=button.dataset.tag || ''; let visible=0; buttons.forEach(b=>{b.classList.toggle('active',b===button); b.setAttribute('aria-pressed',String(b===button));}); rows.forEach(row=>{const show=!tag || JSON.parse(row.dataset.tags || '[]').includes(tag); row.hidden=!show; if(show)visible++;}); if(empty)empty.hidden=visible>0;}));
+</script></Base>

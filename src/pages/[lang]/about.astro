@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro'; import { copy, langs, type Lang } from '../../lib/site';
+export function getStaticPaths(){ return langs.map(lang=>({params:{lang}})); }
+const lang=Astro.params.lang as Lang; const t=copy[lang];
+---
+<Base lang={lang} title={t.about} current="about"><div class="page-shell narrow-page"><div class="section-kicker"><span>ABOUT</span> &nbsp; / &nbsp; A LITTLE INTRODUCTION</div><h1 class="page-title">{t.aboutTitle}</h1><p class="page-lead">{t.aboutText}</p><p class="about-note">{t.aboutNote}</p><section class="section interests-section"><div class="section-header"><div><div class="section-kicker"><span>02</span> &nbsp; / &nbsp; CURIOSITIES</div><h2>{t.interests}</h2><p>{t.interestsDesc}</p></div></div><div class="interests-grid">{t.topics.map((topic,i)=><div class="interest-card"><div class="interest-top"><span>0{i+1} /</span><span class="interest-symbol">{['✳','◇','☼'][i]}</span></div><h3>{topic}</h3><p>{t.topicDesc[i]}</p></div>)}</div></section></div></Base>

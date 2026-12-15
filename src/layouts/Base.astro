@@ -1,0 +1,15 @@
+---
+import '../styles/global.css';
+import { copy, langs, type Lang } from '../lib/site';
+const { lang, title, description, current = 'home' } = Astro.props as { lang: Lang; title?: string; description?: string; current?: string };
+const t = copy[lang];
+const pageTitle = title ? `${title} — headring` : 'headring';
+const path = Astro.url.pathname.replace(/^\/(ko|en|ja)/, '') || '/home/';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html><html lang={lang}><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content={description || t.introText} /><link rel="canonical" href={canonical} /><meta property="og:type" content="website" /><meta property="og:title" content={pageTitle} /><meta property="og:description" content={description || t.introText} /><meta property="og:url" content={canonical} /><meta name="theme-color" content="#faf8f5" /><title>{pageTitle}</title><link rel="icon" href="/favicon.svg" /></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href={`/${lang}/home/`} aria-label="headring home"><span class="brand-mark">h<span>.</span></span><span class="brand-name">headring</span></a><nav class="main-nav" aria-label="Main navigation"><a class:list={{active:current==='home'}} href={`/${lang}/home/`}>{t.home}</a><a class:list={{active:current==='articles'}} href={`/${lang}/articles/`}>{t.articles}</a><a class:list={{active:current==='about'}} href={`/${lang}/about/`}>{t.about}</a></nav><details class="language"><summary aria-label={t.language}><span class="language-icon">◎</span> {lang.toUpperCase()} <span class="chevron">⌄</span></summary><div class="language-menu">{langs.map(l => <a href={`/${l}${path}`} aria-current={l===lang?'true':undefined}>{({ko:'한국어',en:'English',ja:'日本語'})[l]}</a>)}</div></details></div></header>
+<main id="main"><slot /></main>
+<footer class="site-footer"><div class="footer-inner"><div><a class="footer-brand" href={`/${lang}/home/`}>headring<span>.</span></a><p>{t.footer}</p></div><div class="footer-right"><span>© {new Date().getFullYear()} headring</span></div></div></footer>
+</body></html>
